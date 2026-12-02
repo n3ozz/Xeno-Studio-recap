@@ -1,0 +1,8 @@
+{
+  "short_name": "Xeno Studio",
+  "name": "Xeno Studio — AI Auto Recap & TTS",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#4f46e5",
+  "background_color": "#0B1120"
+}
