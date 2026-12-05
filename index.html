@@ -156,7 +156,7 @@
   .status-dot{
     width:7px;height:7px;border-radius:50%;display:inline-block;
   }
-  #err{position:fixed;bottom:0;left:0;right:0;background:rgba(127,29,29,0.96);backdrop-filter:blur(10px);color:#fecaca;padding:10px 14px;font-size:11px;max-height:200px;overflow:auto;display:none;z-index:9999;white-space:pre-wrap;font-family:monospace;border-top:1px solid #ef4444}
+  #err{position:fixed;bottom:0;left:0;right:0;background:rgba(127,29,29,0.96);backdrop-filter:blur(10px);color:#fecaca;padding:10px 14px;font-size:11px;max-height:160px;overflow:auto;display:none;z-index:9999;white-space:pre-wrap;font-family:monospace;border-top:1px solid #ef4444}
 </style>
 </head>
 <body>
@@ -164,20 +164,37 @@
 <pre id="err"></pre>
 
 <script>
-window.addEventListener('error', function(e) {
-  var el = document.getElementById('err');
-  if (el) {
-    el.style.display = 'block';
-    el.textContent += '❌ ' + (e.message || 'Unknown') + '\n';
-  }
-});
-window.addEventListener('unhandledrejection', function(e) {
-  var el = document.getElementById('err');
-  if (el) {
-    el.style.display = 'block';
-    el.textContent += '⚠️ ' + ((e.reason && e.reason.message) || e.reason) + '\n';
-  }
-});
+(function() {
+  var isExternalNoise = function(msg) {
+    if (!msg) return true;
+    var s = String(msg);
+    return (
+      s === 'Script error.' ||
+      s.indexOf('__gCrWeb') !== -1 ||
+      s.indexOf('window.ethereum') !== -1 ||
+      s.indexOf('webkit.messageHandlers') !== -1 ||
+      s.indexOf('ResizeObserver loop') !== -1
+    );
+  };
+  window.addEventListener('error', function(e) {
+    var msg = (e && e.message) || '';
+    if (isExternalNoise(msg)) return;
+    var el = document.getElementById('err');
+    if (el) {
+      el.style.display = 'block';
+      el.textContent += '❌ ' + msg + '\n';
+    }
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    var msg = (e && e.reason && e.reason.message) || String((e && e.reason) || '');
+    if (isExternalNoise(msg)) return;
+    var el = document.getElementById('err');
+    if (el) {
+      el.style.display = 'block';
+      el.textContent += '⚠️ ' + msg + '\n';
+    }
+  });
+})();
 </script>
 
 <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
